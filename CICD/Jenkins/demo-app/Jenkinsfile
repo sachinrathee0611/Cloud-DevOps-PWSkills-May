@@ -1,0 +1,49 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('checkout') {
+            
+            steps {
+                echo 'Checking out the source code....'
+                checkout scm
+
+            }
+        }
+
+        stage('Building the application package') {
+
+            steps {
+                echo 'Building the application build file'
+                sh 'mvn clean package'
+
+            }
+        }
+
+        stage('Archive artifact') {
+
+            steps {
+                echo 'Archiving the generated build package, that is, the Jar file.'
+                archiveArtifacts(
+                    artifacts: 'target/*.jar'
+                    fingerprint: true
+                )
+
+            }
+        }
+
+    }
+
+    post {
+        success {
+            echo 'BUILD IS SUCCESSFUL!!'
+            echo 'The JAR File is generated successfully!'
+
+        }
+
+        failure {
+            echo 'The Build FAILED :(('
+        }
+    }
+}
